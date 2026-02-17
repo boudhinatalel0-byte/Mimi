@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boudhina Elite | Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #e5bc7d; --bg: #0d0d0d; --card-bg: #1a1a1a; --glass: rgba(255, 255, 255, 0.05); }
+        body { margin: 0; font-family: 'Cairo', sans-serif; background: var(--bg); color: #fff; padding-bottom: 100px; }
+        
+        /* Header & Navigation */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: #000; position: sticky; top: 0; z-index: 1000; }
+        .brand { font-weight: 900; font-size: 20px; color: var(--primary); letter-spacing: 2px; }
+        
+        /* Slider Like Image */
+        .promo-slider { margin: 15px; height: 160px; border-radius: 20px; background: linear-gradient(45deg, #1a1a1a, #000); border: 1px solid #333; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .promo-slider::after { content: 'FORTNITE'; position: absolute; font-size: 40px; font-weight: 900; opacity: 0.1; letter-spacing: 10px; }
+
+        /* Posts List Styles */
+        .section { padding: 10px 15px; max-width: 500px; margin: auto; display: none; }
+        .active { display: block; }
+        
+        .card { background: var(--card-bg); border-radius: 18px; margin-bottom: 15px; display: flex; align-items: center; padding: 12px; gap: 15px; border: 1px solid #222; transition: 0.3s; }
+        .card-img { width: 85px; height: 85px; border-radius: 12px; object-fit: cover; }
+        .card-info { flex: 1; }
+        .card-info b { font-size: 15px; display: block; margin-bottom: 4px; }
+        .price { color: var(--primary); font-weight: 700; font-size: 16px; }
+        .badge { background: #2ecc71; color: #000; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 800; }
+
+        /* Floating Nav Bar - Same as Image */
+        .nav-bar { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); width: 85%; height: 65px; background: rgba(30,30,30,0.8); backdrop-filter: blur(15px); border-radius: 40px; border: 1px solid rgba(229,188,125,0.3); display: flex; justify-content: space-around; align-items: center; z-index: 2000; }
+        .nav-item { color: #888; font-size: 22px; transition: 0.3s; cursor: pointer; }
+        .nav-item.active { color: var(--primary); transform: scale(1.2); }
+        .plus-btn { width: 50px; height: 50px; background: none; border: 2px solid var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); }
+
+        /* Chat UI */
+        #chat-window { position: fixed; inset: 0; background: #000; z-index: 3000; display: none; flex-direction: column; }
+        .chat-msg { padding: 12px; border-radius: 15px; margin: 5px; max-width: 80%; font-size: 14px; }
+        .sent { background: #333; align-self: flex-end; }
+        .received { background: var(--primary); color: #000; align-self: flex-start; font-weight: 600; }
+
+        /* Auth Screen */
+        #auth { position: fixed; inset: 0; background: #000; z-index: 4000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
+        input { width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; border: 1px solid #333; background: #111; color: #fff; text-align: center; }
+        .btn-gold { background: var(--primary); color: #000; padding: 15px; width: 100%; border: none; border-radius: 12px; font-weight: 900; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="auth">
+        <h1 style="color:var(--primary); font-weight:900;">BOUDHINA</h1>
+        <input type="text" id="reg-name" placeholder="أدخل اسمك">
+        <input type="email" id="reg-email" placeholder="البريد الإلكتروني">
+        <button class="btn-gold" onclick="login()">دخول للمتجر</button>
+    </div>
+
+    <header>
+        <i class="fa-solid fa-bars" style="font-size: 20px; color: #555;"></i>
+        <div class="brand">BOUDHINA</div>
+        <div style="position: relative;">
+            <i class="fa-solid fa-envelope" style="font-size: 20px; color: var(--primary);"></i>
+            <span style="position:absolute; top:-8px; right:-8px; background:red; font-size:10px; padding:2px 5px; border-radius:50%;">3</span>
+        </div>
+    </header>
+
+    <div id="home" class="section active">
+        <div class="promo-slider">
+            <div style="z-index: 2; text-align: center;">
+                <b style="color: var(--primary); font-size: 12px; letter-spacing: 2px;">العروض المميزة</b>
+                <h2 style="margin: 5px 0;">حسابات ليفل ماكس</h2>
+            </div>
+        </div>
+        <div id="postsList"></div>
+    </div>
+
+    <div id="sell" class="section">
+        <h2 style="text-align:center; color:var(--primary)">نشر عرض جديد</h2>
+        <input type="text" id="game" placeholder="اسم اللعبة">
+        <input type="number" id="price" placeholder="السعر (DT)">
+        <input type="file" id="imgInput" onchange="handleImg(event)" style="border:none">
+        <button class="btn-gold" onclick="addPost()">نشر الآن</button>
+    </div>
+
+    <div id="inbox" class="section">
+        <h2 style="color:var(--primary)">الدردشة</h2>
+        <div id="inboxList"></div>
+    </div>
+
+    <div id="chat-window">
+        <div style="padding:20px; border-bottom:1px solid #222; display:flex; justify-content:space-between; align-items:center;">
+            <b id="chat-title">المشتري</b> <i class="fa-solid fa-xmark" onclick="closeChat()"></i>
+        </div>
+        <div id="chat-body" style="flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column;"></div>
+        <div style="padding:15px; display:flex; gap:10px;"><input type="text" id="chat-in" placeholder="رسالتك..." style="margin:0"><button onclick="send()" style="background:var(--primary); border:none; border-radius:10px; width:50px;"><i class="fa-solid fa-paper-plane"></i></button></div>
+    </div>
+
+    <nav class="nav-bar">
+        <i class="fa-solid fa-house nav-item active" onclick="tab('home', this)"></i>
+        <div class="plus-btn" onclick="tab('sell', this)"><i class="fa-solid fa-plus"></i></div>
+        <i class="fa-solid fa-comments nav-item" onclick="tab('inbox', this)"></i>
+    </nav>
+
+    <script>
+        let user = null, tempImg = "", activeP = "";
+        function login() {
+            const n = document.getElementById('reg-name').value, e = document.getElementById('reg-email').value;
+            if(!n || !e) return; localStorage.setItem('u', JSON.stringify({n, e})); location.reload();
+        }
+        window.onload = () => {
+            user = JSON.parse(localStorage.getItem('u'));
+            if(user) document.getElementById('auth').style.display = 'none';
+            render();
+        }
+        function tab(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            if(el) el.classList.add('active');
+            if(id === 'inbox') renderInbox();
+        }
+        function handleImg(e) { const r = new FileReader(); r.onload = () => tempImg = r.result; r.readAsDataURL(e.target.files[0]); }
+        function addPost() {
+            const ps = JSON.parse(localStorage.getItem('ps') || "[]");
+            ps.unshift({ id: Date.now(), g: document.getElementById('game').value, p: document.getElementById('price').value, i: tempImg, sn: user.n, se: user.e });
+            localStorage.setItem('ps', JSON.stringify(ps)); tab('home'); render();
+        }
+        function render() {
+            const ps = JSON.parse(localStorage.getItem('ps') || "[]");
+            document.getElementById('postsList').innerHTML = ps.map(p => `
+                <div class="card" onclick="openChat('${p.se}', '${p.sn}')">
+                    <img src="${p.i}" class="card-img">
+                    <div class="card-info">
+                        <span class="badge">موثق ✓</span>
+                        <b>${p.g}</b>
+                        <small style="color:#666">البائع: ${p.sn}</small>
+                    </div>
+                    <div class="price">${p.p} DT</div>
+                </div>`).join('');
+        }
+        function openChat(e, n) {
+            if(e === user.e) return; activeP = e; document.getElementById('chat-title').innerText = n;
+            document.getElementById('chat-window').style.display = 'flex'; renderMsgs();
+        }
+        function send() {
+            const txt = document.getElementById('chat-in').value; if(!txt) return;
+            const ms = JSON.parse(localStorage.getItem('ms') || "[]");
+            ms.push({ f: user.e, t: activeP, x: txt }); localStorage.setItem('ms', JSON.stringify(ms));
+            document.getElementById('chat-in').value = ""; renderMsgs();
+        }
+        function renderMsgs() {
+            const ms = JSON.parse(localStorage.getItem('ms') || "[]");
+            const f = ms.filter(m => (m.f === user.e && m.t === activeP) || (m.f === activeP && m.t === user.e));
+            document.getElementById('chat-body').innerHTML = f.map(m => `<div class="chat-msg ${m.f === user.e ? 'sent' : 'received'}">${m.x}</div>`).join('');
+        }
+        function renderInbox() {
+            const ms = JSON.parse(localStorage.getItem('ms') || "[]");
+            const ss = [...new Set(ms.filter(m => m.t === user.e).map(m => m.f))];
+            document.getElementById('inboxList').innerHTML = ss.map(s => `<div class="card" onclick="openChat('${s}', '${s}')"><b>رسالة من: ${s}</b></div>`).join('');
+        }
+        function closeChat() { document.getElementById('chat-window').style.display = 'none'; }
+    </script>
+</body>
+</html>
